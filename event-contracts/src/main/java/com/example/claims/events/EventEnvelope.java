@@ -14,4 +14,10 @@ public record EventEnvelope<T>(
         T payload) {
 
     public static final String TOPIC = "claims.claim-events";
+    public static final int SCHEMA_VERSION = 1;
+
+    public static EventEnvelope<ClaimEvent> of(UUID claimId, UUID actorId, Instant occurredAt, ClaimEvent payload) {
+        return new EventEnvelope<>(UUID.randomUUID(), payload.eventType(), SCHEMA_VERSION, occurredAt, claimId,
+                actorId, payload);
+    }
 }

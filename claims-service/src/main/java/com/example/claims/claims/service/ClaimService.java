@@ -7,6 +7,8 @@ import com.example.claims.claims.domain.Claim;
 import com.example.claims.claims.domain.ClaimStatus;
 import com.example.claims.claims.domain.NotFoundException;
 import com.example.claims.claims.domain.Policy;
+import com.example.claims.claims.domain.ClaimHistory;
+import com.example.claims.claims.event.ClaimEventPublisher;
 import com.example.claims.claims.repository.ClaimRepository;
 import com.example.claims.claims.repository.PolicyRepository;
 import com.example.claims.claims.repository.TeamRepository;
@@ -17,6 +19,8 @@ import com.example.claims.claims.web.dto.CreateClaimRequest;
 import com.example.claims.claims.web.dto.Money;
 import com.example.claims.claims.web.dto.PageResponse;
 import com.example.claims.claims.web.dto.PolicyResponse;
+import com.example.claims.events.ClaimEvent;
+import com.example.claims.events.EventEnvelope;
 import jakarta.persistence.criteria.Predicate;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -44,14 +48,17 @@ public class ClaimService {
     private final TeamRepository teams;
     private final UserRepository users;
     private final ClaimMapper mapper;
+    private final ClaimEventPublisher publisher;
 
     ClaimService(ClaimRepository claims, PolicyRepository policies, TeamRepository teams, UserRepository users,
-                 ClaimMapper mapper) {
+                 ClaimMapper mapper,
+                 ClaimEventPublisher publisher) {
         this.claims = claims;
         this.policies = policies;
         this.teams = teams;
         this.users = users;
         this.mapper = mapper;
+        this.publisher = publisher;
     }
 
     @Transactional(readOnly = true)
@@ -69,6 +76,8 @@ public class ClaimService {
         Claim claim = Claim.submit(actor, policy, teamId, reference, request.type(), request.incidentDate(),
                 request.incidentLocation(), request.description(), Money.parse(request.claimedAmount()));
         claims.saveAndFlush(claim);
+        raise(claim, actor, new ClaimEvent.ClaimSubmitted(claim.getReference(), claim.getMarketCode(), claim.getCurrency(),
+                claim.getType().name(), claim.getClaimedAmount(), claim.getTeamId(), claim.getCreatedAt()));
         return mapper.toDetail(claim, actor);
     }
 
@@ -142,9 +151,36 @@ public class ClaimService {
     private ClaimDetailResponse execute(Actor actor, UUID id, long expectedVersion, Consumer<Claim> command) {
         Claim claim = visibleClaim(actor, id);
         claim.requireVersion(expectedVersion);
+        ClaimStatus statusBefore = claim.getStatus();
+        BigDecimal reserveBefore = claim.getReserveAmount();
+        UUID officerBefore = claim.getAssignedOfficerId();
         command.accept(claim);
         claims.saveAndFlush(claim);
+        raiseChanges(claim, actor, statusBefore, reserveBefore, officerBefore);
         return mapper.toDetail(claim, actor);
+    }
+
+    /** Turns what the command changed into events, in a fixed order, all inside the transaction. */
+    private void raiseChanges(Claim claim, Actor actor, ClaimStatus statusBefore, BigDecimal reserveBefore, UUID officerBefore) {
+        if (!java.util.Objects.equals(officerBefore, claim.getAssignedOfficerId())) {
+            String officerName = users.findById(claim.getAssignedOfficerId()).map(AppUser::getName).orElse(null);
+            raise(claim, actor, new ClaimEvent.ClaimAssigned(claim.getAssignedOfficerId(), officerName));
+        }
+        if (reserveBefore == null ? claim.getReserveAmount() != null : reserveBefore.compareTo(claim.getReserveAmount()) != 0) {
+            raise(claim, actor, new ClaimEvent.ClaimReserveChanged(claim.getReserveAmount(), reserveBefore));
+        }
+        if (statusBefore != claim.getStatus()) {
+            List<ClaimHistory> history = claim.getHistory();
+            String reason = history.get(history.size() - 1).getReason();
+            raise(claim, actor, new ClaimEvent.ClaimStatusChanged(statusBefore.name(), claim.getStatus().name(), reason));
+        }
+        if (claim.getStatus() == ClaimStatus.SETTLED) {
+            raise(claim, actor, new ClaimEvent.ClaimSettled(claim.getSettledAmount()));
+        }
+    }
+
+    private void raise(Claim claim, Actor actor, ClaimEvent payload) {
+        publisher.raise(EventEnvelope.of(claim.getId(), actor.id(), claim.getLastActivityAt(), payload));
     }
 
     private Claim visibleClaim(Actor actor, UUID id) {
