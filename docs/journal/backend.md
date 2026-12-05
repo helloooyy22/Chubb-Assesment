@@ -20,3 +20,8 @@ Challenged / overrode: Added a fixed compose project name (claims-platform) so v
 Asked: Generate both services from start.spring.io (Boot 4, Java 25) and wire a parent POM with event-contracts, claims-service, reporting-service.
 Accepted: Initializr output: starter names (spring-boot-starter-webmvc, -flyway, -kafka, -security-oauth2-resource-server), springdoc 3.2.1, Boot 4.2.0, Maven wrapper.
 Challenged / overrode: Initializr emitted parent version '4.2.0.RELEASE', which does not exist on Maven Central (404); corrected to 4.2.0. Removed generated HELP.md, per-module .gitignore/wrapper copies and the TestXApplication launcher (unused). reporting-service uses spring-boot-starter-jdbc instead of JPA since it only does SQL upserts and aggregations. Test containers pinned to postgres:16 and apache/kafka:3.7.0 to match compose instead of ':latest'.
+
+### 16:25 — B3 IntelliJ run configs
+Asked: Shared .run configs: two services, a replay variant, and a Backend compound.
+Accepted: Plain Application-type configs (work in Community). Checked that the main class names match the generated classes.
+Challenged / overrode: Could not open IntelliJ in this environment, so the check (Backend appears in run list) is unverified; the XML follows the standard ProjectRunConfigurationManager format.
