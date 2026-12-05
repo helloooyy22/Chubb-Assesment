@@ -65,3 +65,8 @@ Challenged / overrode: Two bugs found by running it against the real topic, not 
 Asked: Exposure and workload endpoints in reporting-service with JWT validation (shared HMAC secret), officer-team scoping and role checks.
 Accepted: Plain JdbcClient SQL (COALESCE(reserve, claimed) sum, FILTER aggregates for awaiting/idle counts); exposure byStatus always lists all six statuses (zero-filled) so the UI does not have to.
 Challenged / overrode: Workload is driven from the officer table with a LEFT JOIN onto open claims, not from claim_summary, because the frontend agent's manager officer-picker needs officers with zero open claims. Checked manually: Maria sees SG(SGD) and HK(HKD) separately, Priya only SG, Alex gets 403, no token 401, and a reserve change shows in exposure within 2 s. Known limitation: a market with no open claims produces no byMarket row for officers (nothing to group on).
+
+### 16:49 — B12 Replay mode
+Asked: ConsumerSeekAware on the listener: with reporting.replay=true truncate the projections once and seek all partitions to the beginning.
+Accepted: Implemented on the existing listener bean (ConsumerSeekAware has to be the listener itself), guarded by an AtomicBoolean so a later rebalance does not wipe data again; the officer reference table is deliberately kept.
+Challenged / overrode: Verified by corrupting claim_summary.reserve_amount by hand, running with --reporting.replay=true and seeing the original reserves restored. Truncating in onPartitionsAssigned happens before the first poll, so no record can be applied to a half-cleared table.
