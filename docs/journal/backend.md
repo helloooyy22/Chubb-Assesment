@@ -70,3 +70,8 @@ Challenged / overrode: Workload is driven from the officer table with a LEFT JOI
 Asked: ConsumerSeekAware on the listener: with reporting.replay=true truncate the projections once and seek all partitions to the beginning.
 Accepted: Implemented on the existing listener bean (ConsumerSeekAware has to be the listener itself), guarded by an AtomicBoolean so a later rebalance does not wipe data again; the officer reference table is deliberately kept.
 Challenged / overrode: Verified by corrupting claim_summary.reserve_amount by hand, running with --reporting.replay=true and seeing the original reserves restored. Truncating in onPartitionsAssigned happens before the first poll, so no record can be applied to a half-cleared table.
+
+### 16:55 — B13 Integration tests
+Asked: Testcontainers tests: reporting (events -> exposure, plus redelivered event) and claims (approve -> ClaimStatusChanged on the topic).
+Accepted: Kafka and Postgres containers via @ServiceConnection; await() instead of sleeps; a same-key marker event after the duplicate so the test knows the duplicate was consumed before asserting.
+Challenged / overrode: Two corrections: the first claims test timed out because my consumer read bootstrap servers from the spring.kafka.bootstrap-servers property (localhost:9092 = the dev broker) while the app's producer had been rewired to the Testcontainers broker by @ServiceConnection; now the consumer gets the address from the KafkaContainer bean. Because projections are state-based, a plain duplicate of the same value would pass even without idempotency, so the duplicate test redelivers an OLDER reserve (800) after a newer one (900); I proved it bites by disabling the processed_event skip and watching the test fail, then restored it.
