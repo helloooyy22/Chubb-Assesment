@@ -1,59 +1,42 @@
-# Frontend
+# Claims platform frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
+Angular 22 (standalone, signals, OnPush) with Angular Material. It talks to the API described in `docs/API_CONTRACT.md`.
 
-## Development server
-
-To start a local development server, run:
+## Run with the in-app mock backend (default)
 
 ```bash
-ng serve
+npm install
+npm start          # http://localhost:4200
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+`src/environments/environment.ts` has `useMocks: true`. The mock backend is an HTTP interceptor
+(`src/app/core/mock/`) that implements the contract in memory. Data resets when you reload the page.
 
-## Code scaffolding
+## Run against the real backend
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+1. Set `useMocks: false` in `src/environments/environment.ts` (the only change needed).
+2. Start claims-service on `:8081` and reporting-service on `:8082`.
+3. `npm start`. `proxy.conf.json` sends `/api/v1/dashboard` to `:8082` and the rest of `/api/v1` to `:8081`.
+
+If the backend is down, the login page shows "Can't reach the server".
+
+`npm run build` uses `environment.prod.ts` (`useMocks: false`).
+
+## Tests
 
 ```bash
-ng generate component component-name
+npm test -- --no-watch
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Demo users (password for all: `password`)
 
-```bash
-ng generate --help
-```
+| Name | Email | Role | Lands on |
+|---|---|---|---|
+| Alex Tan | alex.claimant@example.com | CLAIMANT | /claimant |
+| Priya Nair | priya.sg@example.com | OFFICER (SG) | /staff |
+| Daniel Lim | daniel.sg@example.com | OFFICER (SG) | /staff |
+| Grace Wong | grace.hk@example.com | OFFICER (HK) | /staff |
+| Kenneth Cheung | kenneth.hk@example.com | OFFICER (HK) | /staff |
+| Maria Santos | maria.manager@example.com | MANAGER | /staff |
 
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The login page lists these as demo-only buttons.

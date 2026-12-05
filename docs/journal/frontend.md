@@ -50,3 +50,8 @@ Challenged / overrode: (1) the dialog's `<form (ngSubmit)>` had a bare `FormCont
 Asked: exposure cards per market and currency, status chip row, workload table, as-of time, refresh and an eventual-consistency note.
 Accepted: two `rxResource`s with a shared Refresh button; the exposure cards render the contract's `outstanding` string through the money pipe and are never summed.
 Challenged / overrode: the first draft had a clumsy `@if (... ; as _)` alias and "1 open claims" grammar; both fixed. Browser-verified: Maria sees SG and HK cards plus all four officers, Priya sees SG only. The seeded UNDER_REVIEW claim is 3 days idle so the idle column shows 1 for Priya, matching the 48 h rule.
+
+### 10:20 — F9 Integration readiness
+Asked: clean build, no console.log, README, and the no-backend login check.
+Accepted: README with mock/real run instructions and the demo-user table; build and the 8 unit tests are clean; the only `console` call is the generated `main.ts` bootstrap `console.error`.
+Challenged / overrode: I actually ran the no-backend case with `useMocks: false` instead of assuming it works. The dev proxy answers 502 with a plain-text body, which `parseProblem` showed as a generic "Something went wrong". I now treat 0/502/503/504 as unreachable, and the login page shows "Can't reach the server. Check that the backend is running and try again." `useMocks` is back to true. There was no scratch route to remove (see F5).

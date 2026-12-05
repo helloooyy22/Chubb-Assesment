@@ -17,7 +17,8 @@ export function parseProblem(err: unknown): Problem {
         errors: body.errors,
       };
     }
-    if (err.status === 0) {
+    // 0 = network failure; 502/503/504 = the dev proxy or a gateway could not reach the backend.
+    if (err.status === 0 || err.status === 502 || err.status === 503 || err.status === 504) {
       return {
         type: 'about:blank',
         title: 'Network error',
