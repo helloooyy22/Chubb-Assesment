@@ -15,3 +15,8 @@ Challenged / overrode: <what and why>
 Asked: Compose with Postgres 16 + KRaft Kafka, healthchecks, init script for two databases/users.
 Accepted: Compose layout, pg_isready and kafka-topics healthchecks, init.sql with a DB per service (D11).
 Challenged / overrode: Added a fixed compose project name (claims-platform) so volume/container names do not depend on the worktree directory name; made host ports overridable (POSTGRES_PORT, KAFKA_PORT) per the brief rather than hard-coding. Ports 5432/9092 were free.
+
+### 16:25 — B2 Maven skeleton
+Asked: Generate both services from start.spring.io (Boot 4, Java 25) and wire a parent POM with event-contracts, claims-service, reporting-service.
+Accepted: Initializr output: starter names (spring-boot-starter-webmvc, -flyway, -kafka, -security-oauth2-resource-server), springdoc 3.2.1, Boot 4.2.0, Maven wrapper.
+Challenged / overrode: Initializr emitted parent version '4.2.0.RELEASE', which does not exist on Maven Central (404); corrected to 4.2.0. Removed generated HELP.md, per-module .gitignore/wrapper copies and the TestXApplication launcher (unused). reporting-service uses spring-boot-starter-jdbc instead of JPA since it only does SQL upserts and aggregations. Test containers pinned to postgres:16 and apache/kafka:3.7.0 to match compose instead of ':latest'.
