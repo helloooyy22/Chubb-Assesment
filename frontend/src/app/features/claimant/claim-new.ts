@@ -13,8 +13,7 @@ import { Router, RouterLink } from '@angular/router';
 import { ClaimsApi } from '../../core/api/claims-api';
 import { ClaimType, CreateClaimRequest } from '../../core/api/models';
 import { applyFieldErrors, parseProblem, showProblem } from '../../core/errors/problem';
-
-const AMOUNT_RE = /^\d+(\.\d{1,2})?$/;
+import { positiveAmount } from '../../shared/validators';
 
 /** Local calendar date as YYYY-MM-DD (toISOString would shift it to UTC). */
 function toIsoDate(d: Date): string {
@@ -131,10 +130,7 @@ export class ClaimNew {
     incidentDate: new FormControl<Date | null>(null, Validators.required),
     incidentLocation: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(200)] }),
     description: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(10), Validators.maxLength(2000)] }),
-    claimedAmount: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.pattern(AMOUNT_RE), (c) => (Number(c.value) > 0 || !c.value ? null : { positive: true })],
-    }),
+    claimedAmount: new FormControl('', { nonNullable: true, validators: [Validators.required, positiveAmount] }),
   });
 
   private readonly selectedPolicyNumber = toSignal(this.form.controls.policyNumber.valueChanges, { initialValue: '' });
