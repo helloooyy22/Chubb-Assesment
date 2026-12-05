@@ -22,3 +22,4 @@ Thumbs.db
 
 # Claude Code: keep agents/ and plans/ in git, ignore personal settings
 .claude/settings.local.json
+.claude/worktrees/
