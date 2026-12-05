@@ -25,3 +25,8 @@ Challenged / overrode: Initializr emitted parent version '4.2.0.RELEASE', which 
 Asked: Shared .run configs: two services, a replay variant, and a Backend compound.
 Accepted: Plain Application-type configs (work in Community). Checked that the main class names match the generated classes.
 Challenged / overrode: Could not open IntelliJ in this environment, so the check (Backend appears in run list) is unverified; the XML follows the standard ProjectRunConfigurationManager format.
+
+### 16:26 — B4 Schema and seed
+Asked: Flyway V1 schema (8 tables + reference sequence) and V2 seed per contract section 7 with 4 example claims.
+Accepted: Schema shape, CHECK constraints for enums, indexes from the brief, seed with relative timestamps so one claim is always idle >48h.
+Challenged / overrode: The bcrypt hash was generated with the real Spring Security BCryptPasswordEncoder rather than pasted from memory (an unverifiable hash would break every login). Dropped updated_at from the spec's Claim model: last_activity_at already covers it and nothing reads it. Seed reference numbers use the claim_reference_seq so the next real claim continues at 5.
