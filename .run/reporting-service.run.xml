@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="reporting-service" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.example.claims.reporting.ReportingServiceApplication" />
+    <module name="reporting-service" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

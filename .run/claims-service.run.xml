@@ -1,0 +1,10 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="claims-service" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="com.example.claims.claims.ClaimsServiceApplication" />
+    <module name="claims-service" />
+    <option name="PROGRAM_PARAMETERS" value="" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>
