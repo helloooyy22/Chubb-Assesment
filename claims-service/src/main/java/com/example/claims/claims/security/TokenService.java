@@ -27,16 +27,21 @@ public class TokenService {
     public IssuedToken issue(AppUser user) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Instant expiresAt = now.plus(properties.ttl());
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        JwtClaimsSet.Builder builder = JwtClaimsSet.builder()
                 .subject(user.getId().toString())
                 .issuedAt(now)
                 .expiresAt(expiresAt)
                 .claim("name", user.getName())
                 .claim("email", user.getEmail())
-                .claim("role", user.getRole().name())
-                .claim("teamId", user.getTeamId() == null ? null : user.getTeamId().toString())
-                .claim("marketCode", user.getMarketCode())
-                .build();
+                .claim("role", user.getRole().name());
+        // teamId and marketCode are nullable in the contract; the builder rejects null values, so omit them.
+        if (user.getTeamId() != null) {
+            builder.claim("teamId", user.getTeamId().toString());
+        }
+        if (user.getMarketCode() != null) {
+            builder.claim("marketCode", user.getMarketCode());
+        }
+        JwtClaimsSet claims = builder.build();
         String token = encoder.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
                 .getTokenValue();
         return new IssuedToken(token, expiresAt);

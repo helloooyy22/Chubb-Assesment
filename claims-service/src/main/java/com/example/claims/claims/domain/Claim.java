@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -127,7 +128,7 @@ public class Claim {
             throw new BusinessRuleException("Claimed amount exceeds the sum insured of "
                     + policy.getSumInsured().toPlainString() + " " + policy.getCurrency());
         }
-        Instant now = Instant.now();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         Claim c = new Claim();
         c.id = UUID.randomUUID();
         c.reference = reference;
@@ -172,7 +173,7 @@ public class Claim {
 
     public void requestInfo(Actor actor, String question) {
         requireAllowed(ClaimAction.REQUEST_INFO, actor);
-        Instant now = Instant.now();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         infoRequests.add(new InfoRequest(this, actor.id(), question, now));
         transition(ClaimStatus.AWAITING_INFO, actor, question);
     }
@@ -186,7 +187,7 @@ public class Claim {
         if (!request.isOpen()) {
             throw new InvalidTransitionException("This information request has already been answered");
         }
-        request.answer(response, Instant.now());
+        request.answer(response, Instant.now().truncatedTo(ChronoUnit.MILLIS));
         transition(ClaimStatus.UNDER_REVIEW, actor, null);
     }
 
@@ -273,7 +274,7 @@ public class Claim {
     }
 
     private Instant touch() {
-        this.lastActivityAt = Instant.now();
+        this.lastActivityAt = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         return lastActivityAt;
     }
 
