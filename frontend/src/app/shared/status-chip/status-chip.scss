@@ -1,0 +1,8 @@
+:host { display: inline-block; }
+mat-chip { --mat-chip-label-text-color: #1b1b1f; --mat-chip-elevated-container-color: #e1e2ec; }
+.s-submitted { --mat-chip-elevated-container-color: #d6e3ff; }
+.s-under_review { --mat-chip-elevated-container-color: #ffe08a; }
+.s-awaiting_info { --mat-chip-elevated-container-color: #ffd0b0; }
+.s-approved { --mat-chip-elevated-container-color: #b9eec0; }
+.s-settled { --mat-chip-elevated-container-color: #8fd9a0; }
+.s-rejected { --mat-chip-elevated-container-color: #ffb4ab; }

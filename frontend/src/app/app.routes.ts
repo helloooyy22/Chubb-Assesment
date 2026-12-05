@@ -11,10 +11,10 @@ const homeRedirect: CanActivateFn = () => {
 };
 
 export const routes: Routes = [
-  { path: 'login', loadComponent: () => import('./features/login/login').then((m) => m.Login), title: 'Sign in' },
+  { path: 'login', loadComponent: () => import('./features/login/login/login').then((m) => m.Login), title: 'Sign in' },
   {
     path: '',
-    loadComponent: () => import('./shell/app-shell').then((m) => m.AppShell),
+    loadComponent: () => import('./shell/app-shell/app-shell').then((m) => m.AppShell),
     canActivate: [roleGuard('CLAIMANT', 'OFFICER', 'MANAGER')],
     children: [
       { path: '', pathMatch: 'full', canActivate: [homeRedirect], children: [] },

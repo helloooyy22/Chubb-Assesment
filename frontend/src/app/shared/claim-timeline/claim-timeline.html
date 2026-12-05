@@ -1,0 +1,14 @@
+<ol aria-label="Claim history">
+  @for (entry of history(); track $index) {
+    <li>
+      <app-status-chip [status]="entry.toStatus" />
+      <div class="meta">
+        {{ entry.actorName }} ·
+        <time [attr.datetime]="entry.at" [title]="entry.at | date: 'medium'">{{ entry.at | timeAgo }}</time>
+      </div>
+      @if (entry.reason) {
+        <p class="reason">{{ entry.reason }}</p>
+      }
+    </li>
+  }
+</ol>

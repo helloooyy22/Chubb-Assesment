@@ -9,14 +9,14 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
-import { ClaimsApi } from '../../core/api/claims-api';
-import { ReportingApi } from '../../core/api/reporting-api';
-import { ClaimAction, ClaimDetail } from '../../core/api/models';
-import { AuthService } from '../../core/auth/auth.service';
-import { parseProblem, showProblem } from '../../core/errors/problem';
-import { ClaimFacts } from '../../shared/claim-facts';
-import { ClaimTimeline } from '../../shared/claim-timeline';
-import { ActionDialog, ActionDialogData } from './action-dialog';
+import { ClaimsApi } from '../../../core/api/claims-api';
+import { ReportingApi } from '../../../core/api/reporting-api';
+import { ClaimAction, ClaimDetail } from '../../../core/api/models';
+import { AuthService } from '../../../core/auth/auth.service';
+import { parseProblem, showProblem } from '../../../core/errors/problem';
+import { ClaimFacts } from '../../../shared/claim-facts/claim-facts';
+import { ClaimTimeline } from '../../../shared/claim-timeline/claim-timeline';
+import { ActionDialog, ActionDialogData } from '../action-dialog/action-dialog';
 
 const LABELS: Record<ClaimAction, string> = {
   ASSIGN: 'Assign',
@@ -32,63 +32,8 @@ const LABELS: Record<ClaimAction, string> = {
   selector: 'app-staff-claim-detail',
   imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatButtonModule, MatFormFieldModule, MatSelectModule, ClaimFacts, ClaimTimeline],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <a mat-button routerLink="/staff">Back to work queue</a>
-
-    @if (notFound()) {
-      <h1>Claim not found</h1>
-      <p>This claim does not exist or you do not have access to it.</p>
-    } @else if (claim(); as c) {
-      <div class="bar" role="group" aria-label="Claim actions">
-        @for (action of actions(); track action) {
-          <button mat-flat-button type="button" [disabled]="busy()" (click)="start(c, action)">{{ label(action) }}</button>
-        }
-        @if (actions().length === 0) {
-          <span class="none">No actions available for you on this claim.</span>
-        }
-      </div>
-
-      @if (confirming(); as action) {
-        <mat-card class="confirm" role="alertdialog" [attr.aria-label]="'Confirm ' + label(action)">
-          <mat-card-content>
-            <p>{{ action === 'ASSIGN' ? (isManager() ? 'Assign this claim to an officer?' : 'Assign this claim to yourself?') : 'Approve this claim?' }}</p>
-            @if (action === 'ASSIGN' && isManager()) {
-              <mat-form-field>
-                <mat-label>Officer</mat-label>
-                <mat-select [formControl]="officer">
-                  @for (o of officers(c); track o.officerId) {
-                    <mat-option [value]="o.officerId">{{ o.officerName }} ({{ o.marketCode }})</mat-option>
-                  }
-                </mat-select>
-              </mat-form-field>
-            }
-            <div class="row">
-              <button mat-flat-button type="button" [disabled]="busy() || (action === 'ASSIGN' && isManager() && officer.invalid)" (click)="confirm(c, action)">Confirm</button>
-              <button mat-button type="button" (click)="confirming.set(null)">Cancel</button>
-            </div>
-          </mat-card-content>
-        </mat-card>
-      }
-
-      <div class="grid">
-        <app-claim-facts [claim]="c" />
-        <mat-card appearance="outlined">
-          <mat-card-header><mat-card-title>History</mat-card-title></mat-card-header>
-          <mat-card-content><app-claim-timeline [history]="c.history" /></mat-card-content>
-        </mat-card>
-      </div>
-    } @else {
-      <p>Loading claim</p>
-    }
-  `,
-  styles: `
-    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; align-items: center; }
-    .none { color: var(--mat-sys-on-surface-variant); }
-    .confirm { margin-bottom: 16px; }
-    .row { display: flex; gap: 8px; }
-    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-  `,
+  templateUrl: './staff-claim-detail.html',
+  styleUrl: './staff-claim-detail.scss',
 })
 export class StaffClaimDetail {
   private readonly api = inject(ClaimsApi);

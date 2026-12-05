@@ -1,0 +1,6 @@
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; align-items: center; }
+.none { color: var(--mat-sys-on-surface-variant); }
+.confirm { margin-bottom: 16px; }
+.row { display: flex; gap: 8px; }
+.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }

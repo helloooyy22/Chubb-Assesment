@@ -1,0 +1,10 @@
+:host { display: flex; flex-direction: column; gap: 16px; }
+mat-card-header { align-items: center; }
+.chip { margin-left: auto; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 16px 0 0; }
+dt { color: var(--mat-sys-on-surface-variant); }
+dd { margin: 0; }
+.text { white-space: pre-wrap; }
+.request p { margin: 8px 0; }
+.answer { margin-left: 16px; }
+.pending { color: var(--mat-sys-on-surface-variant); font-style: italic; }

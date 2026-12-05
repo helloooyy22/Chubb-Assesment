@@ -1,0 +1,10 @@
+.head { display: flex; align-items: center; justify-content: space-between; }
+.refresh { display: flex; align-items: center; gap: 12px; }
+.note { color: var(--mat-sys-on-surface-variant); }
+.cards { display: flex; flex-wrap: wrap; gap: 16px; }
+.cards mat-card { min-width: 240px; }
+.amount { font: var(--mat-sys-headline-small); margin: 8px 0; }
+.statuses { display: flex; flex-wrap: wrap; gap: 16px; }
+.status { display: inline-flex; align-items: center; gap: 6px; }
+table { width: 100%; }
+.error { color: var(--mat-sys-error); }

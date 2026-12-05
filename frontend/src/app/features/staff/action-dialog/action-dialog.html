@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content>
+    <mat-form-field class="full">
+      <mat-label>{{ data.label }}</mat-label>
+      @if (data.kind === 'amount') {
+        <input matInput inputmode="decimal" formControlName="value" cdkFocusInitial />
+        @if (data.currency) {
+          <span matTextSuffix>{{ data.currency }}</span>
+        }
+      } @else {
+        <textarea matInput rows="4" formControlName="value" [maxlength]="data.max ?? 1000" cdkFocusInitial></textarea>
+      }
+      @if (control.errors) {
+        <mat-error>{{ data.kind === 'amount' ? 'Enter an amount above 0 with at most 2 decimals' : 'Enter ' + data.min + ' to ' + data.max + ' characters' }}</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit">{{ data.submitLabel }}</button>
+  </mat-dialog-actions>
+</form>

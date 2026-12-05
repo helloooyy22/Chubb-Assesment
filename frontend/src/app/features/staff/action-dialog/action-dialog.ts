@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { positiveAmount } from '../../shared/validators';
+import { positiveAmount } from '../../../shared/validators';
 
 export interface ActionDialogData {
   title: string;
@@ -22,32 +22,8 @@ export interface ActionDialogData {
   selector: 'app-action-dialog',
   imports: [ReactiveFormsModule, MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 mat-dialog-title>{{ data.title }}</h2>
-    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-      <mat-dialog-content>
-        <mat-form-field class="full">
-          <mat-label>{{ data.label }}</mat-label>
-          @if (data.kind === 'amount') {
-            <input matInput inputmode="decimal" formControlName="value" cdkFocusInitial />
-            @if (data.currency) {
-              <span matTextSuffix>{{ data.currency }}</span>
-            }
-          } @else {
-            <textarea matInput rows="4" formControlName="value" [maxlength]="data.max ?? 1000" cdkFocusInitial></textarea>
-          }
-          @if (control.errors) {
-            <mat-error>{{ data.kind === 'amount' ? 'Enter an amount above 0 with at most 2 decimals' : 'Enter ' + data.min + ' to ' + data.max + ' characters' }}</mat-error>
-          }
-        </mat-form-field>
-      </mat-dialog-content>
-      <mat-dialog-actions align="end">
-        <button mat-button type="button" mat-dialog-close>Cancel</button>
-        <button mat-flat-button type="submit">{{ data.submitLabel }}</button>
-      </mat-dialog-actions>
-    </form>
-  `,
-  styles: `.full { width: 100%; min-width: 360px; }`,
+  templateUrl: './action-dialog.html',
+  styleUrl: './action-dialog.scss',
 })
 export class ActionDialog {
   protected readonly data = inject<ActionDialogData>(MAT_DIALOG_DATA);

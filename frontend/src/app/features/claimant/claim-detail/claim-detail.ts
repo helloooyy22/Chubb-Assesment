@@ -8,11 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, filter, merge, switchMap, timer } from 'rxjs';
-import { ClaimsApi } from '../../core/api/claims-api';
-import { ClaimDetail } from '../../core/api/models';
-import { applyFieldErrors, parseProblem, showProblem } from '../../core/errors/problem';
-import { ClaimFacts } from '../../shared/claim-facts';
-import { ClaimTimeline } from '../../shared/claim-timeline';
+import { ClaimsApi } from '../../../core/api/claims-api';
+import { ClaimDetail } from '../../../core/api/models';
+import { applyFieldErrors, parseProblem, showProblem } from '../../../core/errors/problem';
+import { ClaimFacts } from '../../../shared/claim-facts/claim-facts';
+import { ClaimTimeline } from '../../../shared/claim-timeline/claim-timeline';
 
 const POLL_MS = 15_000;
 
@@ -20,50 +20,8 @@ const POLL_MS = 15_000;
   selector: 'app-claim-detail',
   imports: [ReactiveFormsModule, RouterLink, MatCardModule, MatButtonModule, MatFormFieldModule, MatInputModule, ClaimFacts, ClaimTimeline],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <a mat-button routerLink="/claimant">Back to my claims</a>
-
-    @if (notFound()) {
-      <h1>Claim not found</h1>
-      <p>This claim does not exist or you do not have access to it.</p>
-    } @else if (claim(); as c) {
-      @if (c.allowedActions.includes('RESPOND_INFO') && openRequest(c); as req) {
-        <mat-card class="reply">
-          <mat-card-header><mat-card-title>Information requested</mat-card-title></mat-card-header>
-          <mat-card-content>
-            <p>{{ req.requestedByName }} asks: {{ req.question }}</p>
-            <form [formGroup]="replyForm" (ngSubmit)="reply(c, req.id)" novalidate>
-              <mat-form-field>
-                <mat-label>Your reply</mat-label>
-                <textarea matInput rows="3" formControlName="response" maxlength="1000"></textarea>
-                <mat-hint>5 to 1000 characters. Updates pause while you type.</mat-hint>
-                @if (replyForm.controls.response.errors; as e) {
-                  <mat-error>{{ e['server'] ?? 'Enter a reply of 5 to 1000 characters' }}</mat-error>
-                }
-              </mat-form-field>
-              <div><button mat-flat-button type="submit" [disabled]="busy()">Send reply</button></div>
-            </form>
-          </mat-card-content>
-        </mat-card>
-      }
-      <div class="grid">
-        <app-claim-facts [claim]="c" />
-        <mat-card appearance="outlined">
-          <mat-card-header><mat-card-title>History</mat-card-title></mat-card-header>
-          <mat-card-content><app-claim-timeline [history]="c.history" /></mat-card-content>
-        </mat-card>
-      </div>
-    } @else {
-      <p>Loading claim</p>
-    }
-  `,
-  styles: `
-    :host { display: block; }
-    .reply { margin: 16px 0; }
-    form { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
-    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
-    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
-  `,
+  templateUrl: './claim-detail.html',
+  styleUrl: './claim-detail.scss',
 })
 export class ClaimDetailPage {
   private readonly api = inject(ClaimsApi);

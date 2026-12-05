@@ -1,0 +1,5 @@
+:host { display: block; }
+.reply { margin: 16px 0; }
+form { display: flex; flex-direction: column; gap: 8px; padding-top: 16px; }
+.grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }

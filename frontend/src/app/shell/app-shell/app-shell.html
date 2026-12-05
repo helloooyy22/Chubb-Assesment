@@ -1,0 +1,15 @@
+<mat-toolbar color="primary">
+  <a class="brand" [routerLink]="'/'">Claims Platform</a>
+  @if (auth.isRole('OFFICER', 'MANAGER')) {
+    <nav aria-label="Main">
+      <a mat-button routerLink="/staff" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Work queue</a>
+      <a mat-button routerLink="/staff/dashboard" routerLinkActive="active">Dashboard</a>
+    </nav>
+  }
+  <span class="spacer"></span>
+  @if (auth.user(); as user) {
+    <span class="who">{{ user.name }} ({{ user.role }})</span>
+    <button mat-button type="button" (click)="auth.logoutAndRedirect()">Log out</button>
+  }
+</mat-toolbar>
+<main><router-outlet /></main>
