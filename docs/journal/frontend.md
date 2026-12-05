@@ -30,3 +30,8 @@ Challenged / overrode: fixed check order to 403, 404, 400, 409 (version), 409 (s
 Asked: lazy routes with role guards, a Material toolbar shell, and a login form with a demo-users list.
 Accepted: `/` redirect implemented as a functional guard returning a UrlTree; login errors shown inline (401 mapped to a friendly message, status 0 shows the "can't reach the server" detail from `parseProblem`).
 Challenged / overrode: verified in the browser (not just the build) that each demo user lands on the right home, logout returns to /login and a deep link while signed out redirects. I used text buttons rather than icon buttons so no unlabeled icon controls exist. Demo users live in one file so they can be deleted before production.
+
+### 09:00 — F5 Shared UI
+Asked: StatusChip, money pipe, ClaimTimeline.
+Accepted: label text always shown in the chip; relative time via `Intl.RelativeTimeFormat` in a small `timeAgo` pipe (absolute time in the tooltip).
+Challenged / overrode: the first money pipe draft used `Number(amount)`, which loses precision for large decimals. I switched to passing the string straight to `Intl.NumberFormat` (exact decimal formatting) and added a unit test with a 16-digit value; the cast is needed only because the bundled TS lib types `format` as number/bigint. I skipped the scratch route: the components are exercised for real on the F6 pages, which avoids adding and then deleting throwaway code.
