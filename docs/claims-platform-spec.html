@@ -1,0 +1,530 @@
+<title>Claims Platform Spec</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky section index on the left, single reading column on the right; tables scroll in place. */
+:root {
+  --bg: #f6f8fa;
+  --surface: #ffffff;
+  --ink: #17212b;
+  --muted: #5a6875;
+  --line: #d9e0e6;
+  --accent: #1d5d8a;
+  --accent-soft: #e3eef6;
+  --p0: #b4441c; --p0-soft: #fbe9e1;
+  --p1: #8a6a00; --p1-soft: #f8f0d4;
+  --p2: #4f6170; --p2-soft: #e8edf1;
+  --ok: #2c7a4b; --ok-soft: #e1f2e8;
+  --code-bg: #eef2f5;
+  --f-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f151b; --surface: #161e26; --ink: #e3e9ee; --muted: #93a2af; --line: #2a3640;
+  --accent: #6db3e3; --accent-soft: #17303f;
+  --p0: #f08a62; --p0-soft: #3a1f15; --p1: #e0c158; --p1-soft: #33290c; --p2: #a9b8c4; --p2-soft: #222c34;
+  --ok: #6cc893; --ok-soft: #15301f; --code-bg: #1c262f; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f151b; --surface: #161e26; --ink: #e3e9ee; --muted: #93a2af; --line: #2a3640;
+  --accent: #6db3e3; --accent-soft: #17303f;
+  --p0: #f08a62; --p0-soft: #3a1f15; --p1: #e0c158; --p1-soft: #33290c; --p2: #a9b8c4; --p2-soft: #222c34;
+  --ok: #6cc893; --ok-soft: #15301f; --code-bg: #1c262f; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--f-body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 32px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } nav.toc { position: static !important; } }
+
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13.5px; }
+nav.toc .label { font: 600 11px/1 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: s; }
+nav.toc a { display: flex; gap: 8px; color: var(--muted); text-decoration: none; padding: 4px 8px; border-radius: 4px; }
+nav.toc a span { font-family: var(--f-mono); font-size: 12px; min-width: 18px; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--ink); background: var(--accent-soft); outline: none; }
+@media (max-width: 860px) { nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
+
+main { min-width: 0; }
+header.doc { border-bottom: 2px solid var(--ink); padding-bottom: 20px; margin-bottom: 8px; }
+.eyebrow { font: 600 12px/1 var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(30px, 5vw, 44px)/1.05 var(--f-display); margin: 10px 0 14px; text-wrap: balance; letter-spacing: -.01em; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 13.5px; color: var(--muted); }
+.meta b { color: var(--ink); font-weight: 600; }
+.stack { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.chip { font: 500 12px/1 var(--f-mono); padding: 6px 9px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+
+section { padding-top: 40px; scroll-margin-top: 16px; }
+h2 { font: 600 24px/1.2 var(--f-display); margin: 0 0 14px; display: flex; gap: 12px; align-items: baseline; text-wrap: balance; }
+h2 .n { font: 500 14px var(--f-mono); color: var(--muted); }
+h3 { font: 600 17px/1.3 var(--f-display); margin: 26px 0 10px; }
+p, li { max-width: 70ch; }
+p { margin: 0 0 12px; }
+ul, ol { padding-left: 20px; margin: 0 0 12px; }
+li { margin-bottom: 6px; }
+code { font: 13px var(--f-mono); background: var(--code-bg); padding: 1px 5px; border-radius: 3px; }
+pre { font: 12.5px/1.55 var(--f-mono); background: var(--code-bg); padding: 14px 16px; border-radius: 6px; overflow-x: auto; margin: 0 0 14px; }
+pre code { background: none; padding: 0; }
+strong { font-weight: 600; }
+
+.lede { font-size: 16.5px; max-width: 68ch; }
+.goals { list-style: none; padding: 0; counter-reset: g; display: grid; gap: 12px; }
+.goals li { counter-increment: g; display: grid; grid-template-columns: 30px minmax(0,1fr); gap: 10px; max-width: none; }
+.goals li::before { content: counter(g); font: 600 14px/26px var(--f-mono); width: 26px; height: 26px; text-align: center; border: 1.5px solid var(--accent); color: var(--accent); border-radius: 50%; }
+
+.tbl { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font: 600 11.5px/1.3 var(--f-body); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.k { font-family: var(--f-mono); font-size: 12.5px; white-space: nowrap; }
+td.m { font: 600 12px var(--f-mono); white-space: nowrap; }
+.wide table { min-width: 760px; }
+
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; overflow-x: auto; margin: 0 0 16px; }
+.diagram pre.mermaid { background: none; margin: 0; padding: 0; text-align: center; }
+.cap { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+
+.rules { display: grid; gap: 8px; padding: 0; list-style: none; }
+.rules li { padding-left: 14px; border-left: 2px solid var(--line); max-width: 74ch; margin: 0; }
+.callout { background: var(--accent-soft); border-radius: 6px; padding: 12px 14px; font-size: 14px; max-width: 74ch; }
+
+.svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.svc > div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; }
+.svc h4 { margin: 0 0 4px; font: 600 15px var(--f-mono); }
+.svc .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+.svc ul { margin: 0; font-size: 14px; }
+
+.pri { display: inline-block; font: 600 11px/1 var(--f-mono); padding: 4px 6px; border-radius: 3px; }
+.pri.p0 { background: var(--p0-soft); color: var(--p0); }
+.pri.p1 { background: var(--p1-soft); color: var(--p1); }
+.pri.p2 { background: var(--p2-soft); color: var(--p2); }
+.status { font: 500 11.5px var(--f-mono); padding: 2px 6px; border-radius: 3px; background: var(--p2-soft); color: var(--ink); white-space: nowrap; }
+
+.stories { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.stories > div { min-width: 0; }
+.stories h4 { font: 600 12px var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.stories ol { font-size: 14px; }
+.edge { color: var(--muted); font-style: italic; }
+
+.cols2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.cols2 > div { min-width: 0; }
+
+.phase { display: grid; gap: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); overflow: hidden; margin-bottom: 14px; }
+.phase .row { display: grid; grid-template-columns: 70px 90px minmax(0,1fr); gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; font-size: 14px; }
+.phase .row:last-child { border-bottom: 0; }
+.phase .ph { font: 600 13px var(--f-mono); color: var(--accent); }
+.phase .tb { font: 500 12.5px var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 3px; background: var(--accent); margin-top: 6px; opacity: .55; }
+@media (max-width: 520px) { .phase .row { grid-template-columns: 52px minmax(0,1fr); } .phase .tb { grid-column: 2; grid-row: 2; } .phase .row > div:last-child { grid-column: 1 / -1; } }
+
+.yes { color: var(--ok); font-weight: 600; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Sections">
+  <div class="label">Sections</div>
+  <ol>
+    <li><a href="#problem"><span>01</span>Problem</a></li>
+    <li><a href="#goals"><span>02</span>Goals</a></li>
+    <li><a href="#non-goals"><span>03</span>Non-goals</a></li>
+    <li><a href="#decisions"><span>04</span>Key decisions</a></li>
+    <li><a href="#domain"><span>05</span>Domain model</a></li>
+    <li><a href="#services"><span>06</span>Services</a></li>
+    <li><a href="#api"><span>07</span>API contract</a></li>
+    <li><a href="#events"><span>08</span>Events</a></li>
+    <li><a href="#frontend"><span>09</span>Frontend</a></li>
+    <li><a href="#stories"><span>10</span>User stories</a></li>
+    <li><a href="#requirements"><span>11</span>Requirements</a></li>
+    <li><a href="#success"><span>12</span>Success criteria</a></li>
+    <li><a href="#phasing"><span>13</span>Phasing</a></li>
+    <li><a href="#risks"><span>14</span>Risks</a></li>
+    <li><a href="#open"><span>15</span>Resolved assumptions</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="doc">
+  <div class="eyebrow">Feature spec · v1 · Assessment scope</div>
+  <h1>Claims Platform</h1>
+  <div class="meta">
+    <span><b>Context</b> Chubb APAC Fullstack take-home</span>
+    <span><b>Budget</b> 2–3 h target, 5 h hard cap</span>
+    <span><b>Status</b> Draft for review</span>
+    <span><b>Date</b> 4 Dec 2026</span>
+  </div>
+  <div class="stack">
+    <span class="chip">Angular + Material</span><span class="chip">Java 25 / Spring Boot 4</span><span class="chip">Maven</span><span class="chip">Kafka (KRaft)</span><span class="chip">PostgreSQL 16 + Flyway</span><span class="chip">REST + JWT</span>
+  </div>
+</header>
+
+<section id="problem">
+  <h2><span class="n">01</span>Problem statement</h2>
+  <p class="lede">Chubb APAC handles motor and property claims in six markets, but the process runs on phone, email, shared inboxes and spreadsheets. <strong>Claimants</strong> have no way to see where their claim is. <strong>Claims officers</strong> have no single view of their work. <strong>Managers</strong> have no live picture of outstanding claims or liability exposure.</p>
+  <p>As a result, claimants chase updates, work gets dropped between inboxes, and nobody can see reserve exposure until it is too late to act.</p>
+</section>
+
+<section id="goals">
+  <h2><span class="n">02</span>Goals</h2>
+  <p>What the assessment build has to show:</p>
+  <ol class="goals">
+    <li><div><strong>A claim can go from start to finish through the API.</strong> A claimant submits a claim → an officer picks it up → asks for more information → the claimant responds → the officer approves and settles it, or rejects it. Every step is a REST call, and every step is visible to both parties.</div></li>
+    <li><div><strong>REST and Kafka each have a clear job.</strong> User commands use REST, which answers straight away. State changes are published to Kafka, and a second service consumes them. Every decision about which one to use can be defended in the walkthrough.</div></li>
+    <li><div><strong>Officers and managers can see workload and exposure.</strong> The reporting service shows queue size per officer, claim ageing, and outstanding reserve per market and currency.</div></li>
+    <li><div><strong>One Angular app serves both roles.</strong> A claimant and an officer can each log in and complete their main task.</div></li>
+    <li><div><strong>The work is easy to run and easy to review.</strong> <code>docker compose up</code> (Kafka + Postgres) plus two <code>mvn spring-boot:run</code> commands and <code>ng serve</code> start everything. The commit history is meaningful, and the AI journal is kept as the work happens.</div></li>
+  </ol>
+</section>
+
+<section id="non-goals">
+  <h2><span class="n">03</span>Non-goals</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Out of scope</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Real identity provider, password reset, sign-up</td><td>Mock JWT login shows role separation at a fraction of the cost.</td></tr>
+      <tr><td>Policy administration and coverage validation</td><td>Policies are seeded reference data. The rules for checking coverage are a separate domain.</td></tr>
+      <tr><td>Payments and settlement disbursement</td><td>"Settled" is a status change plus a settled amount. No money is actually moved.</td></tr>
+      <tr><td>Document and photo upload storage</td><td>Needs blob storage and virus scanning. Claimants can add text info now; attachments are P2.</td></tr>
+      <tr><td>Currency conversion and consolidated group exposure</td><td>Exposure is reported per market in local currency (D8). Converting needs an FX source and a rate policy.</td></tr>
+      <tr><td>Production database setup (high availability, backups, tuning), multi-tenancy</td><td>One local Postgres container is enough for the demo.</td></tr>
+      <tr><td>Fraud scoring, automated triage, SLA escalation workflows</td><td>Valuable, but each is a feature in its own right.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="decisions">
+  <h2><span class="n">04</span>Key decisions</h2>
+  <p>Each row is a likely "why not X?" question in the panel Q&amp;A.</p>
+  <div class="tbl wide"><table>
+    <thead><tr><th>#</th><th>Decision</th><th>Rationale</th><th>Rejected alternative</th></tr></thead>
+    <tbody>
+      <tr><td class="m">D1</td><td><strong>2 services:</strong> claims-service (system of record) + reporting-service (read models)</td><td>The write side is transactional and rule-heavy. The read side is aggregation-heavy and can lag slightly behind. Splitting them gives Kafka a real job.</td><td>A modular monolith hides the async boundary. 3+ services blow the time budget.</td></tr>
+      <tr><td class="m">D2</td><td><strong>REST for commands and queries; Kafka for domain events</strong></td><td>Users need a synchronous answer to their action (validation errors, new status). Exposure and workload projections can accept eventual consistency.</td><td>Kafka for commands: the UI would need request/reply over Kafka for no benefit.</td></tr>
+      <tr><td class="m">D3</td><td><strong>One topic <code>claims.claim-events</code>, key = claimId</strong></td><td>Partitioning by claim keeps one claim's events in order. One topic is enough at this scale.</td><td>One topic per event type loses ordering across types for a claim.</td></tr>
+      <tr><td class="m">D4</td><td><strong>Publish after commit</strong> for P0; transactional outbox in P1</td><td>Fastest correct-enough option. The dual-write gap (commit succeeds, publish fails) is named and explained in the walkthrough.</td><td>Outbox in P0 costs about 45 minutes. It's a good talking point, but not the core flow.</td></tr>
+      <tr><td class="m">D5</td><td><strong>Reporting consumer is idempotent by eventId</strong> (a processed_event table, written in the same transaction as the projection). It resumes from committed offsets; a consumer-group reset rebuilds from scratch</td><td>Kafka delivers at least once, so duplicates must not double-count. Projections persist in Postgres, so a normal restart picks up where it left off. A reset-and-replay shows the event log can rebuild read models, which is a good demo moment.</td><td>Without idempotency, a redelivered event inflates exposure totals.</td></tr>
+      <tr><td class="m">D6</td><td><strong>Backend owns the API contract</strong> (code-first, springdoc OpenAPI)</td><td>One owner, generated docs, Swagger UI for demoing the staff side even without the UI. Hand-written TS models in P0, generated client in P1.</td><td>Contract-first YAML is slower to iterate on in a sprint.</td></tr>
+      <tr><td class="m">D7</td><td><strong>Mock auth:</strong> seeded users, <code>POST /auth/login</code> issues a signed JWT with role and userId</td><td>Real role enforcement on the server (Spring Security), route guards and an interceptor in Angular. Cheap to build.</td><td>A role switcher with no server check can't be defended. Keycloak costs too much time.</td></tr>
+      <tr><td class="m">D8</td><td><strong>Money = BigDecimal + ISO-4217 currency</strong>, fixed by the claim's market</td><td>Local currencies differ across the six markets. Exposure is grouped by (market, currency) and never summed across currencies.</td><td>Converting to USD needs FX rates and a policy for which date's rate to use.</td></tr>
+      <tr><td class="m">D9</td><td><strong>Single Angular app</strong>, lazy-loaded claimant/ and staff/ areas, standalone components</td><td>Clean role separation, shared core (auth, HTTP, models), and one build.</td><td>Two apps or micro-frontends are overkill.</td></tr>
+      <tr><td class="m">D10</td><td><strong>Claimant sees status changes by polling</strong> (P0); SSE push in P1</td><td>Polling every 15 s on the claim detail page is simple and good enough for a demo.</td><td>WebSocket/SSE adds infrastructure and CORS/auth work early.</td></tr>
+      <tr><td class="m">D11</td><td><strong>PostgreSQL 16:</strong> one container, a separate database per service (claimsdb, reportingdb), schema managed by Flyway</td><td>Data survives restarts, so the claims data and the Kafka log stay in step. Each service owns its schema, and no service reads another's tables. Flyway gives versioned, reviewable migrations. Testcontainers runs the same engine in tests.</td><td>H2: no persistence across restarts, and its SQL dialect hides Postgres-specific bugs. One shared database couples the services through the schema.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="domain">
+  <h2><span class="n">05</span>Domain model</h2>
+  <div class="tbl wide"><table>
+    <thead><tr><th>Entity</th><th>Fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Market</td><td>code, name, currency</td><td>Seeded: SG/SGD, HK/HKD, AU/AUD, MY/MYR, TH/THB, ID/IDR (list to confirm)</td></tr>
+      <tr><td class="k">User</td><td>id, name, email, role (CLAIMANT · OFFICER · MANAGER), teamId?</td><td>Seeded</td></tr>
+      <tr><td class="k">Team</td><td>id, name, marketCode</td><td>One team per market for v1</td></tr>
+      <tr><td class="k">Policy</td><td>policyNumber, holderUserId, marketCode, productType (MOTOR · PROPERTY), sumInsured, validFrom/To</td><td>Seeded reference data</td></tr>
+      <tr><td class="k">Claim</td><td>id, reference (CLM-SG-000123), policyNumber, claimantId, marketCode, currency, type, incidentDate, incidentLocation, description, claimedAmount, reserveAmount?, settledAmount?, status, assignedOfficerId?, teamId, createdAt, updatedAt, lastActivityAt, version</td><td>Aggregate root. <code>version</code> is the optimistic lock.</td></tr>
+      <tr><td class="k">InfoRequest</td><td>id, claimId, requestedBy, question, requestedAt, response?, respondedAt?</td><td>Officer ↔ claimant round-trip</td></tr>
+      <tr><td class="k">ClaimNote</td><td>id, claimId, authorId, body, internal, createdAt</td><td>Internal notes are never shown to claimants</td></tr>
+      <tr><td class="k">ClaimHistory</td><td>id, claimId, fromStatus, toStatus, actorId, reason?, at</td><td>Audit trail, drives the timeline</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Claim lifecycle</h3>
+  <div class="diagram">
+<pre class="mermaid">
+stateDiagram-v2
+  direction LR
+  [*] --> SUBMITTED: claimant submits
+  SUBMITTED --> UNDER_REVIEW: assign
+  UNDER_REVIEW --> AWAITING_INFO: request info
+  AWAITING_INFO --> UNDER_REVIEW: claimant responds
+  UNDER_REVIEW --> APPROVED: approve (reserve set)
+  APPROVED --> SETTLED: settle(settledAmount)
+  UNDER_REVIEW --> REJECTED: reject(reason)
+  SETTLED --> [*]
+  REJECTED --> [*]
+</pre>
+  </div>
+  <ul class="rules">
+    <li>Only the assigned officer can move a claim out of <span class="status">UNDER_REVIEW</span>.</li>
+    <li>A reserve has to be set before approval. The reserve can be changed while the claim is in <span class="status">UNDER_REVIEW</span> or <span class="status">APPROVED</span>.</li>
+    <li><span class="status">SETTLED</span> and <span class="status">REJECTED</span> are final states.</li>
+    <li>A disallowed transition returns <code>409 Conflict</code> with a problem+json body. A version mismatch also returns <code>409</code>.</li>
+  </ul>
+  <p class="callout"><strong>Outstanding exposure</strong> = sum of reserveAmount for claims in UNDER_REVIEW, AWAITING_INFO or APPROVED. If a claim has no reserve yet, claimedAmount is used as the initial reserve, so exposure is never understated.</p>
+</section>
+
+<section id="services">
+  <h2><span class="n">06</span>Services</h2>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart LR
+  UI["Angular app<br/>claimant + staff"]
+  CS["claims-service :8081"]
+  K[("Kafka<br/>claims.claim-events")]
+  RS["reporting-service :8082"]
+  DB1[("Postgres<br/>claimsdb")]
+  DB2[("Postgres<br/>reportingdb")]
+  UI -- "REST commands + queries" --> CS
+  CS --- DB1
+  CS -- "domain events, after commit" --> K
+  K -- "consume, idempotent" --> RS
+  RS --- DB2
+  UI -- "REST dashboard queries" --> RS
+</pre>
+    <div class="cap">Commands go to claims-service over REST. Every change becomes an event that reporting-service turns into read models.</div>
+  </div>
+  <div class="svc">
+    <div>
+      <h4>claims-service</h4>
+      <div class="sub">Port 8081 · Postgres claimsdb · system of record</div>
+      <ul>
+        <li>Owns users and auth, policies, claims, info requests, notes, history.</li>
+        <li>Applies lifecycle and access rules: claimants see only their own claims; officers see their team's.</li>
+        <li>Publishes domain events after commit.</li>
+      </ul>
+    </div>
+    <div>
+      <h4>reporting-service</h4>
+      <div class="sub">Port 8082 · Postgres reportingdb · read models</div>
+      <ul>
+        <li>Consumes <code>claims.claim-events</code> (group reporting-service). Resumes from committed offsets; a reset replays from the earliest.</li>
+        <li>Projections: ClaimSummary (one row per claim) and ExposureByMarket.</li>
+        <li>Serves dashboard and workload endpoints. Checks the same JWT (shared HMAC secret).</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Infrastructure</h4>
+      <div class="sub">Docker Compose</div>
+      <ul>
+        <li>Kafka (KRaft single node): one topic, partitioned by claimId. Optional Kafka UI (P1).</li>
+        <li>PostgreSQL 16: one container; an init script creates claimsdb and reportingdb, each with its own user.</li>
+        <li>Healthchecks hold the services back until Postgres and Kafka are ready.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="api">
+  <h2><span class="n">07</span>API contract</h2>
+  <p>All endpoints sit under <code>/api/v1</code>. Errors use RFC 7807 problem+json. Lists are paginated with <code>page</code> and <code>size</code>.</p>
+  <h3>claims-service</h3>
+  <div class="tbl wide"><table>
+    <thead><tr><th>Method</th><th>Path</th><th>Role</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="m">POST</td><td class="k">/auth/login</td><td>public</td><td>Returns a JWT for a seeded user</td></tr>
+      <tr><td class="m">GET</td><td class="k">/me/policies</td><td>CLAIMANT</td><td>The claimant's own policies, used to pick one when filing</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims</td><td>CLAIMANT</td><td>Report an incident. Returns 201 + claim</td></tr>
+      <tr><td class="m">GET</td><td class="k">/claims</td><td>any</td><td>Claimant: own claims. Officer: team claims. Filters: status, assignedTo=me|unassigned, market</td></tr>
+      <tr><td class="m">GET</td><td class="k">/claims/{id}</td><td>owner / team</td><td>Detail with timeline, info requests and notes (internal notes hidden from claimants)</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/assign</td><td>OFFICER / MANAGER</td><td>Assign to self, or a manager picks an officer</td></tr>
+      <tr><td class="m">PUT</td><td class="k">/claims/{id}/reserve</td><td>OFFICER</td><td>Set or change the reserve</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/info-requests</td><td>OFFICER</td><td>Ask the claimant a question → AWAITING_INFO</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/info-requests/{rid}/response</td><td>CLAIMANT</td><td>Answer the question → UNDER_REVIEW</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/approve</td><td>OFFICER</td><td>→ APPROVED</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/settle</td><td>OFFICER</td><td>→ SETTLED with settledAmount</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/reject</td><td>OFFICER</td><td>→ REJECTED with reason</td></tr>
+      <tr><td class="m">POST</td><td class="k">/claims/{id}/notes</td><td>OFFICER</td><td>Add an internal note <span class="pri p1">P1</span></td></tr>
+    </tbody>
+  </table></div>
+  <h3>reporting-service</h3>
+  <div class="tbl wide"><table>
+    <thead><tr><th>Method</th><th>Path</th><th>Role</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="m">GET</td><td class="k">/dashboard/exposure</td><td>OFFICER / MANAGER</td><td>Outstanding reserve and claim count by (market, currency) and by status</td></tr>
+      <tr><td class="m">GET</td><td class="k">/dashboard/workload</td><td>OFFICER / MANAGER</td><td>Per officer in the team: open, awaiting info, oldest open age, idle &gt; 48 h</td></tr>
+      <tr><td class="m">GET</td><td class="k">/dashboard/ageing</td><td>MANAGER</td><td>Open claims in age buckets: 0–2 d, 3–7 d, 8–30 d, 30+ d <span class="pri p1">P1</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="events">
+  <h2><span class="n">08</span>Events</h2>
+  <p>Every event uses one JSON envelope. <code>schemaVersion</code> allows the payload to evolve.</p>
+<pre><code>{ "eventId": "uuid", "eventType": "ClaimStatusChanged", "schemaVersion": 1,
+  "occurredAt": "ISO-8601", "claimId": "…", "actorId": "…",
+  "payload": { … } }</code></pre>
+  <div class="tbl"><table>
+    <thead><tr><th>Event</th><th>Emitted when</th><th>Key payload fields</th></tr></thead>
+    <tbody>
+      <tr><td class="k">ClaimSubmitted</td><td>A claim is created</td><td>reference, market, currency, type, claimedAmount, teamId</td></tr>
+      <tr><td class="k">ClaimAssigned</td><td>The officer changes</td><td>officerId</td></tr>
+      <tr><td class="k">ClaimReserveChanged</td><td>The reserve is set or changed</td><td>reserveAmount, previousReserve</td></tr>
+      <tr><td class="k">ClaimStatusChanged</td><td>Any lifecycle transition</td><td>fromStatus, toStatus, reason?</td></tr>
+      <tr><td class="k">ClaimSettled</td><td>A claim is settled</td><td>settledAmount</td></tr>
+    </tbody>
+  </table></div>
+  <p>Consumers ignore event types they don't know, and skip any eventId they have already processed.</p>
+</section>
+
+<section id="frontend">
+  <h2><span class="n">09</span>Frontend</h2>
+  <ul>
+    <li><strong>Shell:</strong> login page, then redirect by role. The top bar shows the user, their role and a logout button.</li>
+    <li><strong>Core:</strong> AuthService (JWT in memory + sessionStorage), HTTP interceptor (adds the bearer token, sends 401 back to login), roleGuard, one API service per backend, shared models.</li>
+  </ul>
+  <div class="cols2">
+    <div>
+      <h3>Claimant area · /claimant</h3>
+      <div class="tbl"><table><tbody>
+        <tr><td><span class="pri p0">P0</span></td><td><strong>My claims</strong> list: reference, status badge, last update</td></tr>
+        <tr><td><span class="pri p0">P0</span></td><td><strong>Report incident</strong> form: policy, type, date, location, description, claimed amount. Validation matches the backend.</td></tr>
+        <tr><td><span class="pri p0">P0</span></td><td><strong>Claim detail</strong>: status timeline, open info requests with a reply box. Polls every 15 s.</td></tr>
+      </tbody></table></div>
+    </div>
+    <div>
+      <h3>Staff area · /staff</h3>
+      <div class="tbl"><table><tbody>
+        <tr><td><span class="pri p0">P0</span></td><td><strong>Work queue</strong>: tabs for My claims and Unassigned in team, sortable by age, filters for status and market</td></tr>
+        <tr><td><span class="pri p0">P0</span></td><td><strong>Claim detail</strong>: facts, timeline, buttons for the actions allowed from the current state</td></tr>
+        <tr><td><span class="pri p1">P1</span></td><td><strong>Team dashboard</strong>: exposure by market, workload table, idle-claim flags</td></tr>
+      </tbody></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="stories">
+  <h2><span class="n">10</span>User stories</h2>
+  <div class="stories">
+    <div>
+      <h4>Claimant</h4>
+      <ol>
+        <li>As a policyholder, I want to report a motor or property incident against my policy online, so that I don't have to phone or email.</li>
+        <li>As a claimant, I want to see my claim's current status and history, so that I know what is happening without chasing anyone.</li>
+        <li>As a claimant, I want to see and answer questions from my claims officer, so that my claim isn't held up.</li>
+        <li>As a claimant, I want to see the final decision (settled amount or rejection reason), so that I know the outcome.</li>
+        <li class="edge">Edge: I can't see other people's claims, and I can't file against a policy I don't hold or one that has expired.</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Claims officer</h4>
+      <ol start="6">
+        <li>As a claims officer, I want a queue of unassigned claims for my team, so that I can pick up new work.</li>
+        <li>As a claims officer, I want to see my own open claims sorted by age, with idle ones flagged, so that nothing goes stale.</li>
+        <li>As a claims officer, I want to set a reserve and move a claim to approval, settlement or rejection, so that I can resolve it.</li>
+        <li>As a claims officer, I want to request more information from the claimant, so that I can assess the claim properly.</li>
+        <li class="edge">Edge: I get a clear error if I try an action that isn't allowed from the current state, or on a claim someone else just changed.</li>
+      </ol>
+    </div>
+    <div>
+      <h4>Claims manager</h4>
+      <ol start="11">
+        <li>As a claims manager, I want outstanding exposure by market, so that I know our liability position.</li>
+        <li>As a claims manager, I want each officer's open workload, so that I can rebalance assignments.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="requirements">
+  <h2><span class="n">11</span>Requirements</h2>
+  <h3><span class="pri p0">P0</span> Must have</h3>
+  <div class="tbl wide"><table>
+    <thead><tr><th>ID</th><th>Requirement</th><th>Acceptance criteria</th></tr></thead>
+    <tbody>
+      <tr><td class="m">R1</td><td>Mock login with three roles</td><td>Given a seeded user, when they log in, they get a JWT. No token → 401. Wrong role → 403.</td></tr>
+      <tr><td class="m">R2</td><td>Submit claim</td><td>Valid input → 201, status SUBMITTED, reference generated, market and currency taken from the policy. Policy not owned, expired, or wrong type → 400/422. ClaimSubmitted is published.</td></tr>
+      <tr><td class="m">R3</td><td>List and view claims, with scoping</td><td>Claimant sees only their own claims; officer only their team's. Detail includes the timeline. Internal notes never reach claimants.</td></tr>
+      <tr><td class="m">R4</td><td>Lifecycle transitions</td><td>Every transition in §05 works. Disallowed → 409. Approve without reserve → 422. Stale version → 409. Each transition writes ClaimHistory and publishes ClaimStatusChanged.</td></tr>
+      <tr><td class="m">R5</td><td>Info request round-trip</td><td>Officer request → AWAITING_INFO, visible to the claimant. Claimant response → UNDER_REVIEW, visible to the officer.</td></tr>
+      <tr><td class="m">R6</td><td>Reserve management</td><td>Officer can set or change the reserve in allowed states. ClaimReserveChanged is published.</td></tr>
+      <tr><td class="m">R7</td><td>Reporting projections</td><td>After a claim event, /dashboard/exposure reflects it within about 2 s. The same event twice doesn't double-count. Totals survive a restart, and a consumer-group reset rebuilds identical totals.</td></tr>
+      <tr><td class="m">R8</td><td>Workload endpoint</td><td>Per officer in the caller's team: open, awaiting info, oldest age, idle (&gt; 48 h since lastActivityAt).</td></tr>
+      <tr><td class="m">R9</td><td>Angular thin slice</td><td>Claimant: log in, submit, view, answer an info request. Officer: log in, take a claim from the queue, approve/settle or reject it.</td></tr>
+      <tr><td class="m">R10</td><td>Run locally</td><td>README gives exact steps. <code>docker compose up</code> starts Kafka and Postgres; Flyway migrations and seed data run when each service starts. Seed data: all 6 markets, 1 claimant with several policies, 2 officers per market for at least 2 markets, 1 manager.</td></tr>
+      <tr><td class="m">R11</td><td>Tests on the core</td><td>Unit tests for every allowed and disallowed transition. One @SpringBootTest with Testcontainers (Postgres + Kafka) for the event flow into reporting.</td></tr>
+      <tr><td class="m">R12</td><td>Deliverables</td><td>Meaningful commits, AI_JOURNAL.md kept as work happens, a short docs/ARCHITECTURE.md with a diagram and these decisions.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="cols2">
+    <div>
+      <h3><span class="pri p1">P1</span> Nice to have</h3>
+      <ul>
+        <li>Team dashboard UI (exposure tiles, workload table)</li>
+        <li>Transactional outbox, replacing publish-after-commit</li>
+        <li>SSE push of claim updates to the claimant UI</li>
+        <li>Internal notes UI; manager reassigns a claim</li>
+        <li>OpenAPI-generated Angular client</li>
+        <li>Ageing buckets endpoint; Kafka UI container</li>
+        <li>Notifications consumer that logs "email sent" on info-request and decision events (a second consumer group)</li>
+      </ul>
+    </div>
+    <div>
+      <h3><span class="pri p2">P2</span> Future, designed for</h3>
+      <ul>
+        <li>Attachments via object storage</li>
+        <li>Production Postgres: managed service, read replica for reporting, backups</li>
+        <li>Real OIDC identity provider; roles already come from token claims</li>
+        <li>FX-converted group exposure; money already carries its currency</li>
+        <li>Schema registry and Avro; the envelope already has schemaVersion</li>
+        <li>SLA policies per market, auto-routing, fraud signals</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="success">
+  <h2><span class="n">12</span>Success criteria</h2>
+  <p>There are no product metrics here, so success is judged on the build:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Area</th><th>Target</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Demo</strong></td><td>All three personas' main flows run live without dropping to the database or console. 100% of P0 stories.</td></tr>
+      <tr><td><strong>Correctness</strong></td><td>State machine tests cover every transition pair. The event-flow integration test passes. Replaying events leaves exposure totals unchanged.</td></tr>
+      <tr><td><strong>Explainability</strong></td><td>Every decision in §04 has an answer ready for "why not X?".</td></tr>
+      <tr><td><strong>Time</strong></td><td>P0 done within 4 h, leaving a buffer before the 5 h cap. Any P1 work is time-boxed.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="phasing">
+  <h2><span class="n">13</span>Phasing</h2>
+  <p>Planned against the 5-hour cap. Bar length shows each phase's share of the time.</p>
+  <div class="phase">
+    <div class="row"><div class="ph">0</div><div class="tb">25 min</div><div>Repo skeleton, docker-compose (Kafka + Postgres with healthchecks), two Spring Boot apps with Flyway baseline, Angular app, AI journal started<div class="bar" style="width:13.9%"></div></div></div>
+    <div class="row"><div class="ph">1</div><div class="tb">75 min</div><div>claims-service: model, seed data, auth, lifecycle + tests, REST endpoints (R1–R6)<div class="bar" style="width:41.7%"></div></div></div>
+    <div class="row"><div class="ph">2</div><div class="tb">40 min</div><div>Event publishing, reporting projections, workload and exposure endpoints, integration test (R7, R8, R11)<div class="bar" style="width:22.2%"></div></div></div>
+    <div class="row"><div class="ph">3</div><div class="tb">60 min</div><div>Angular thin slice for both roles (R9)<div class="bar" style="width:33.3%"></div></div></div>
+    <div class="row"><div class="ph">4</div><div class="tb">20 min</div><div>README, architecture doc, journal tidy-up, final commits (R10, R12)<div class="bar" style="width:11.1%"></div></div></div>
+    <div class="row"><div class="ph">+</div><div class="tb">≤ 80 min</div><div>Buffer: fixes first, then P1 in this order: dashboard UI → outbox → SSE<div class="bar" style="width:44.4%;opacity:.25"></div></div></div>
+  </div>
+  <p class="callout">If time runs short, cut from the end. The dashboard UI is already P1. Next, trim the staff UI to the queue plus approve/reject and use Swagger for the rest. <strong>Never cut</strong> the lifecycle tests or the event flow.</p>
+</section>
+
+<section id="risks">
+  <h2><span class="n">14</span>Risks</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td>Docker is required for Postgres and Kafka. A service that starts before they're ready fails.</td><td>README lists the prerequisites. Compose healthchecks plus <code>depends_on: service_healthy</code> order the startup.</td></tr>
+      <tr><td>Wiping one database but not the other. Dropping only claimsdb leaves reporting with totals for claims that no longer exist.</td><td><code>docker compose down -v</code> resets everything together, and the README says so.</td></tr>
+      <tr><td>Dual-write gap with publish-after-commit (D4).</td><td>Documented. The outbox is the P1 fix.</td></tr>
+      <tr><td>Shared JWT secret across both services.</td><td>Fine for a demo. In production, use an identity provider with JWKS.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="open">
+  <h2><span class="n">15</span>Resolved assumptions</h2>
+  <p>All earlier open questions are settled.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Topic</th><th>Decision</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Markets</strong></td><td>SG, HK, AU, MY, TH, ID (seed data only; easy to change)</td></tr>
+      <tr><td><strong>Exposure for unreserved claims</strong></td><td>Counts the claimed amount as the initial reserve, so exposure is never understated</td></tr>
+      <tr><td><strong>Manager</strong></td><td>A separate MANAGER role, not an officer flag</td></tr>
+      <tr><td><strong>Withdrawal</strong></td><td>Not supported in v1; no WITHDRAWN state</td></tr>
+      <tr><td><strong>Versions and build</strong></td><td>Java 25 (LTS, the JDK already installed), Spring Boot 4.x, Maven via the wrapper (parent POM + modules), current Angular LTS with Angular Material</td></tr>
+      <tr><td><strong>Local run</strong></td><td>Docker Compose runs Kafka + Postgres only; services via <code>mvn spring-boot:run</code>, frontend via <code>ng serve</code></td></tr>
+      <tr><td><strong>Demo machine</strong></td><td>Docker Desktop is available</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Claims Platform spec · v1 draft · 4 Dec 2026. Source brief: Fullstack candidate assessment.</footer>
+</main>
+</div>

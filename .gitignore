@@ -1,0 +1,24 @@
+# Java / Maven
+target/
+*.class
+*.log
+
+# IntelliJ (shared run configs live in .run/ and are committed)
+.idea/
+*.iml
+out/
+
+# Node / Angular
+node_modules/
+frontend/dist/
+frontend/.angular/
+npm-debug.log*
+
+# Environment and OS
+.env
+*.local
+.DS_Store
+Thumbs.db
+
+# Claude Code: keep agents/ and plans/ in git, ignore personal settings
+.claude/settings.local.json

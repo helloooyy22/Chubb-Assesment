@@ -1,0 +1,11 @@
+# Store text with LF so shell scripts (mvnw) run in Git Bash, WSL and containers
+* text=auto eol=lf
+
+# Windows scripts keep CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary
+*.jar binary
+*.png binary
+*.ico binary
