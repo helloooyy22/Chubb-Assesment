@@ -20,3 +20,8 @@ Challenged / overrode: removed the generated 20 KB placeholder `app.html`, spec 
 Asked: models verbatim from the contract, thin API wrappers, auth service/interceptor/guard, and one Problem helper with a unit test.
 Accepted: signal-based AuthService with sessionStorage restore-unless-expired; functional interceptor and `roleGuard(...roles)`.
 Challenged / overrode: the contract lists command bodies only as a table, so I declared them as named interfaces in `models.ts` (flagged as derived, not verbatim). `parseProblem` also synthesises a Problem for status 0 / non-problem bodies so "can't reach the server" never becomes a blank screen. `applyFieldErrors` returns unmatched messages instead of dropping them silently.
+
+### 08:40 — F3 Mock backend
+Asked: in-memory implementation of contract §4/§5 as a functional interceptor, seeded from §7, registered only when `environment.useMocks`.
+Accepted: split into seed data, a `MockStore` (pure logic, no Angular HTTP plumbing) and a thin interceptor; the store is unit-tested directly (scoping, 409 on invalid approve, stale version, happy path to SETTLED, exposure per currency).
+Challenged / overrode: fixed check order to 403, 404, 400, 409 (version), 409 (state), 422, so "approve without reserve" returns 422 (contract §6) rather than 409 even though APPROVE is absent from `allowedActions`. Mock money maths uses integer cents (BigInt), never floats. The seed is built relative to "now" so the 48 h idle flag and policy `active` stay true over time.
