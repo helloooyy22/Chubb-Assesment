@@ -167,16 +167,14 @@ public class Claim {
         requireAllowed(ClaimAction.SET_RESERVE, actor);
         BigDecimal reserve = positive(amount, "Reserve");
         this.reserveAmount = reserve;
-        Instant now = touch();
-        history.add(new ClaimHistory(this, status, status, actor.id(),
-                "Reserve set to " + reserve.toPlainString() + " " + currency, now));
+        touch();
     }
 
     public void requestInfo(Actor actor, String question) {
         requireAllowed(ClaimAction.REQUEST_INFO, actor);
         Instant now = Instant.now();
         infoRequests.add(new InfoRequest(this, actor.id(), question, now));
-        transition(ClaimStatus.AWAITING_INFO, actor, "Information requested");
+        transition(ClaimStatus.AWAITING_INFO, actor, question);
     }
 
     public void respondToInfo(Actor actor, UUID requestId, String response) {
@@ -189,7 +187,7 @@ public class Claim {
             throw new InvalidTransitionException("This information request has already been answered");
         }
         request.answer(response, Instant.now());
-        transition(ClaimStatus.UNDER_REVIEW, actor, "Information provided");
+        transition(ClaimStatus.UNDER_REVIEW, actor, null);
     }
 
     public void approve(Actor actor) {

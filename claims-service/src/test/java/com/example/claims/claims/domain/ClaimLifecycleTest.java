@@ -150,8 +150,7 @@ class ClaimLifecycleTest {
         Claim c = claimIn(ClaimStatus.SETTLED);
 
         assertThat(c.getHistory()).extracting(ClaimHistory::getToStatus).containsExactly(
-                ClaimStatus.SUBMITTED, ClaimStatus.UNDER_REVIEW, ClaimStatus.UNDER_REVIEW,
-                ClaimStatus.APPROVED, ClaimStatus.SETTLED);
+                ClaimStatus.SUBMITTED, ClaimStatus.UNDER_REVIEW, ClaimStatus.APPROVED, ClaimStatus.SETTLED);
         assertThat(c.getSettledAmount()).isEqualByComparingTo("3900.00");
         assertThat(c.getLastActivityAt()).isAfterOrEqualTo(c.getCreatedAt());
     }
